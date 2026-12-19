@@ -62,3 +62,4 @@
 </script>
 </body>
 </html>
+  async function load(){list.className='loading';list.textContent='正在读取文件列表…';try{const r=await fetch(api,{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw new Error(r.status===403?'GitHub API 请求次数较多，请稍后刷新。':`读取失败（HTTP ${r.status}）`);const data=await r.json();files=(data.tree||[]).filter(x=>x.type==='blob'&&!x.path.startsWith('.')&&!['index.html','README.md'].includes(x.path)).map(x=>({path:x.path,size:x.size||0}));document.getElementById('fileCount').textContent=files.length;document.getElementById('totalSize').textContent=size(files.reduce((a,f)=>a+f.size,0));render()}catch(e){list.className='error';list.textContent=`暂时无法读取文件列表：${e.message}。可以稍后点“刷新”重试，或直接打开 GitHub 仓库。`;document.getElementById('fileCount').textContent='—';document.getElementById('totalSize').textContent='—'}}
